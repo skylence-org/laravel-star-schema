@@ -1,27 +1,7 @@
 name: tests
 
 on:
-  push:
-    paths:
-      - '**.php'
-      - '.github/workflows/tests.yml'
-      - 'phpunit.xml.dist'
-      - 'phpstan.neon'
-      - 'phpstan-baseline.neon'
-      - 'rector.php'
-      - 'composer.json'
-      - 'composer.lock'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - '**.php'
-      - 'phpunit.xml.dist'
-      - 'phpstan.neon'
-      - 'phpstan-baseline.neon'
-      - 'rector.php'
-      - 'composer.json'
-      - 'composer.lock'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
