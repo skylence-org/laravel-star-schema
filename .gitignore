@@ -7,3 +7,4 @@
 .rector.cache/
 /build/
 composer.lock
+.skybox
