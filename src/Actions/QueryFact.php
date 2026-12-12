@@ -16,7 +16,7 @@ final class QueryFact
     /**
      * Build an aggregated query against a fact definition.
      *
-     * @param  array<string, AggregationType>  $measures  measure => aggregation type
+     * @param  array<literal-string, AggregationType>  $measures  measure => aggregation type
      * @param  array<string, mixed>  $dimensionFilters  dimension_fk => value or array of values
      * @param  array<string>  $groupByDimensions  dimension FK columns to group by
      */

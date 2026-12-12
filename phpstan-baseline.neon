@@ -133,18 +133,6 @@ parameters:
 			path: src/Actions/SeedDateDimension.php
 
 		-
-			message: '#^Method Skylence\\StarSchema\\Actions\\SeedDateDimension\:\:resolveHolidays\(\) should return array\<string, true\> but returns array\<mixed, true\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Actions/SeedDateDimension.php
-
-		-
-			message: '#^Method Skylence\\StarSchema\\Actions\\SeedDateDimension\:\:resolveHolidays\(\) should return array\<string, true\> but returns array\<true\>\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Actions/SeedDateDimension.php
-
-		-
 			message: '#^Parameter \#1 \$date of method Skylence\\StarSchema\\Actions\\SeedDateDimension\:\:fiscalQuarter\(\) expects Carbon\\CarbonImmutable, Carbon\\CarbonImmutable\|string given\.$#'
 			identifier: argument.type
 			count: 1

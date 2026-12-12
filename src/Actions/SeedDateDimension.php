@@ -34,7 +34,6 @@ final class SeedDateDimension
         $rows = [];
 
         foreach ($period as $date) {
-            /** @var CarbonImmutable $date */
             $date = CarbonImmutable::instance($date);
 
             if ($locale !== null) {
@@ -94,7 +93,9 @@ final class SeedDateDimension
             $dates = [];
             for ($year = $startYear; $year <= $endYear; $year++) {
                 foreach ($config($year) as $date) {
-                    $dates[$date] = true;
+                    if (is_string($date)) {
+                        $dates[$date] = true;
+                    }
                 }
             }
 
@@ -102,7 +103,14 @@ final class SeedDateDimension
         }
 
         // Plain array of date strings
-        return array_fill_keys($config, true);
+        $dates = [];
+        foreach ((array) $config as $date) {
+            if (is_string($date)) {
+                $dates[$date] = true;
+            }
+        }
+
+        return $dates;
     }
 
     private function fiscalQuarter(CarbonImmutable $date, int $fiscalStartMonth): int

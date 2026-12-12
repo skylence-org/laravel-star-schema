@@ -137,6 +137,7 @@ final class StarQuery
     }
 
     /**
+     * @param  literal-string  $measure
      * @return Collection<int, TrendValue>
      */
     public function sum(string $measure): Collection
@@ -145,6 +146,7 @@ final class StarQuery
     }
 
     /**
+     * @param  literal-string  $measure
      * @return Collection<int, TrendValue>
      */
     public function avg(string $measure): Collection
@@ -153,6 +155,7 @@ final class StarQuery
     }
 
     /**
+     * @param  literal-string  $measure
      * @return Collection<int, TrendValue>
      */
     public function count(string $measure = '*'): Collection
@@ -161,6 +164,7 @@ final class StarQuery
     }
 
     /**
+     * @param  literal-string  $measure
      * @return Collection<int, TrendValue>
      */
     public function min(string $measure): Collection
@@ -169,6 +173,7 @@ final class StarQuery
     }
 
     /**
+     * @param  literal-string  $measure
      * @return Collection<int, TrendValue>
      */
     public function max(string $measure): Collection
@@ -177,6 +182,7 @@ final class StarQuery
     }
 
     /**
+     * @param  literal-string  $measure
      * @return Collection<int, TrendValue>
      */
     public function aggregate(string $measure, AggregationType $type): Collection
@@ -229,6 +235,7 @@ final class StarQuery
     /**
      * Calculate growth rate comparing current period to previous period.
      *
+     * @param  literal-string  $measure
      * @return array{current: float|int, previous: float|int, growth: float|null}
      */
     public function growthRate(string $measure, AggregationType $type = AggregationType::Sum): array
@@ -262,6 +269,8 @@ final class StarQuery
 
     /**
      * Get a single aggregated value (no time grouping).
+     *
+     * @param  literal-string  $measure
      */
     public function scalar(string $measure, AggregationType $type = AggregationType::Sum): float|int
     {

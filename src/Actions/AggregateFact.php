@@ -17,7 +17,7 @@ final class AggregateFact
     /**
      * Aggregate a fact definition for a given time grain and period.
      *
-     * @param  array<string, AggregationType>|null  $aggregations  measure => type (defaults to Sum for all)
+     * @param  array<literal-string, AggregationType>|null  $aggregations  measure => type (defaults to Sum for all)
      * @return int Number of snapshot rows created
      */
     public function execute(

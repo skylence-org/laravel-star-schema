@@ -16,6 +16,9 @@ enum TimeGrain: string
 
     /**
      * SQL date truncation expression for this grain.
+     *
+     * @param  literal-string  $column
+     * @return literal-string
      */
     public function dateTruncExpression(string $column, string $driver = 'mysql'): string
     {

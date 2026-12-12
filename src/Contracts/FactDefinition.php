@@ -34,14 +34,14 @@ interface FactDefinition
     /**
      * Measures (numeric columns that can be summed/averaged).
      *
-     * @return array<string, string> column => label
+     * @return array<literal-string, string> column => label
      */
     public function measures(): array;
 
     /**
      * Dimension keys (foreign keys to dimension tables).
      *
-     * @return array<string, class-string<DimensionDefinition>> column => DimensionDefinition class
+     * @return array<literal-string, class-string<DimensionDefinition>> column => DimensionDefinition class
      */
     public function dimensions(): array;
 
@@ -54,6 +54,8 @@ interface FactDefinition
 
     /**
      * The date column used for time-based analysis.
+     *
+     * @return literal-string
      */
     public function dateColumn(): string;
 
