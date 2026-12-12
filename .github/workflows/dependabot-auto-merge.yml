@@ -1,27 +1,83 @@
-name: dependabot-auto-merge
+# Dependabot auto-merge (Free-plan pattern, from skylence-monitor).
+#
+# GitHub Actions on the Free plan cannot approve pull requests, and native
+# auto-merge needs branch protection, so this workflow merges a Dependabot
+# pull request directly once its CI is green.
+#
+# Guards, all required:
+#   1. The completed run was for a pull_request from THIS repository (a fork's
+#      run reports the fork as head_repository), opened on a dependabot/ branch
+#      by dependabot[bot].
+#   2. The pull request is resolved by the tested commit (head_sha), never by
+#      branch name, which a fork could spoof.
+#   3. Every workflow run and check run on that commit has finished, none red:
+#      with several CI workflows, only the last one to finish merges.
+#   4. Right before merging, the pull request is re-read; if its head moved off
+#      the tested commit or became cross-repository, nothing is merged.
+name: Dependabot auto-merge
+
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows: [Dependabot CI]
+    types: [completed]
 
 permissions:
-  pull-requests: write
   contents: write
+  pull-requests: write
+  checks: read
+  actions: read
 
 jobs:
-  dependabot:
+  merge:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     steps:
-
-      - name: Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@v2.5.0
-        with:
-          github-token: "${{ secrets.GITHUB_TOKEN }}"
-
-      - name: Auto-merge Dependabot PRs for minor and patch updates
-        if: ${{ steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch' }}
-        run: gh pr merge --auto --merge "$PR_URL"
+      - name: Merge the green Dependabot pull request
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --json number,headRefOid,isCrossRepository,headRepositoryOwner,author \
+            --jq '[.[] | select(.headRefOid == env.HEAD_SHA
+                             and .isCrossRepository == false
+                             and .headRepositoryOwner.login == env.REPO_OWNER
+                             and .author.login == "app/dependabot")]
+                  | .[0].number // empty')
+          if [ -z "$pr" ]; then
+            echo "No open Dependabot pull request from this repository at $HEAD_SHA"
+            exit 0
+          fi
+
+          # Every workflow run on the tested commit must be finished and green.
+          unfinished=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$HEAD_SHA" \
+            --jq '.workflow_runs[] | select(.status != "completed") | .name')
+          if [ -n "$unfinished" ]; then
+            echo "Still running, the last one to finish will merge:"; echo "$unfinished"
+            exit 0
+          fi
+          red=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/check-runs" \
+            --jq '.check_runs[] | select(.status != "completed" or (.conclusion as $c | ["success","skipped","neutral"] | index($c) | not)) | "\(.name): \(.status)/\(.conclusion)"')
+          if [ -n "$red" ]; then
+            echo "Not every check is green on $HEAD_SHA:"; echo "$red"
+            exit 0
+          fi
+
+          # Re-verify right before merging.
+          current=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json headRefOid,isCrossRepository \
+            --jq '"\(.headRefOid) \(.isCrossRepository)"')
+          if [ "$current" != "$HEAD_SHA false" ]; then
+            echo "Pull request #$pr moved off the tested commit ($current); not merging"
+            exit 1
+          fi
+
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge
