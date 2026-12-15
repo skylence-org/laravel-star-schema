@@ -33,7 +33,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Cache Rector results
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .rector.cache
           key: rector-${{ hashFiles('src/**/*.php', 'config/**/*.php') }}
@@ -75,7 +75,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Cache Pint results
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .pint.cache
           key: pint-${{ hashFiles('src/**/*.php', 'config/**/*.php') }}
@@ -116,7 +116,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Cache PHPStan results
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .phpstan.cache
           key: phpstan-${{ hashFiles('src/**/*.php') }}
@@ -151,7 +151,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Cache test results
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .phpunit.cache
           key: phpunit-sqlite-${{ matrix.php }}-${{ hashFiles('src/**/*.php', 'tests/**/*.php') }}
@@ -199,7 +199,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Cache test results
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .phpunit.cache
           key: phpunit-mysql-${{ matrix.php }}-${{ hashFiles('src/**/*.php', 'tests/**/*.php') }}
@@ -252,7 +252,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Cache test results
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .phpunit.cache
           key: phpunit-pgsql-${{ matrix.php }}-${{ hashFiles('src/**/*.php', 'tests/**/*.php') }}
